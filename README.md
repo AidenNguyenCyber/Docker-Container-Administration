@@ -7,11 +7,9 @@ KodeKloud: Nautilus DevOps hands-on labs
 
 ## Overview
 
-I completed five Docker administration labs in the Nautilus DevOps training environment. The work covered preparing a Linux server for containers, deploying an Nginx web server, removing an unused container, transferring a file into a running container, and recovering a stopped application container.
+I completed five separate Docker administration labs in the Nautilus DevOps training environment. The work covered preparing a Linux server for containers, deploying an Nginx web server, removing an unused container, transferring a file into a running container, and recovering a stopped application container.
 
 Each task ended with a check suited to the change: service status after installation, container inventory after removal, hashes after a copy, or an HTTP request after a restart.
-
-I completed each exercise separately in the training environment.
 
 **Technologies:** Linux (CentOS Stream 9) · Docker Engine · Docker Compose plugin · Nginx · Docker CLI · SSH · SHA-256 · `systemctl` · `curl`
 
@@ -27,7 +25,7 @@ I completed each exercise separately in the training environment.
 
 ![Conceptual map of the five Docker administration exercises grouped by application server](images/docker-lab-overview.jpg)
 
-*The diagram groups the five exercises by server. The screenshots are from my terminal sessions; the labs did not deploy a combined application across those servers.*
+*The diagram groups the separate exercises by server; it does not represent a combined application.*
 
 ## 1. Install and Configure Docker
 
@@ -54,11 +52,11 @@ docker compose version
 
 **Result:** `docker.service` was **active (running)** and enabled to start with the system. The installed commands reported **Docker Engine 29.9.2** and **Docker Compose 5.6.1**.
 
-The service and version checks confirmed the installation was ready to use. I installed Compose here without deploying a Compose application.
+The service and version checks confirmed the installation was ready to use. Compose was installed, but I did not deploy a Compose application.
 
 ## 2. Deploy an Nginx Container
 
-**Scenario:** Nautilus needed an Nginx container running on `stapp01` for web-server deployment testing.
+**Scenario:** Nautilus needed an Nginx container running on `stapp01` to test a web server deployment.
 
 I launched an Nginx container using the lightweight Alpine-based image, gave it an explicit name, and ran it in detached mode:
 
@@ -73,7 +71,7 @@ Docker pulled the image because it was not already available locally. The `docke
 
 **Result:** `nginx_1` was **Up 59 seconds**, with `80/tcp` shown in the container's ports column.
 
-Port `80/tcp` was exposed inside the running container. The command did not publish a host port with `-p`. External access to the site was not verified in the saved results.
+Port `80/tcp` was exposed inside the running container. The command did not publish a host port with `-p`. The saved results do not include an external access check.
 
 ## 3. Remove an Unused Container
 
@@ -90,7 +88,7 @@ sudo docker ps -a --filter "name=^/kke-container$"
 
 **Result:** Docker returned the container name after removal, and the filtered list contained no matching container.
 
-The `-f` option can force a running container to stop before removal, so I would not use it casually on an unknown production workload. Here, the lab explicitly required deleting the temporary container. The empty filtered list confirmed the removal.
+The lab required deleting this temporary container. The `-f` option also stops a running container before removing it, so the target and its workload need to be checked before using this command elsewhere.
 
 ## 4. Copy a File and Verify Integrity
 
@@ -108,7 +106,7 @@ sudo docker exec ubuntu_latest sha256sum /tmp/nautilus.txt.gpg
 
 **Result:** Docker reported **2.05 KB copied**, and the source and container copies produced **identical SHA-256 hashes**.
 
-`docker cp` moves the file into the container; `docker exec` allowed me to run the checksum command inside it. Comparing hashes was useful because a successful copy message alone does not verify that both files have the same contents. The lab tested integrity of the encrypted file, not decryption or application processing.
+`docker cp` copied the file into the container, and `docker exec` ran the checksum command inside it. The matching hashes confirmed that the contents were unchanged after the copy. Decryption and application processing were outside this task.
 
 ## 5. Troubleshoot a Stopped Application Container
 
@@ -149,14 +147,12 @@ Starting the stopped container restored the local HTTP response. I did not estab
 | File transfer | Encrypted file copied; SHA-256 hashes matched |
 | Container troubleshooting | Stopped `nautilus` identified; HTTP endpoint responded after starting it |
 
-I used a different check for each task. Service status confirmed Docker was running, the container list confirmed removal, matching hashes checked the copied file, and `curl` confirmed the application responded after startup.
-
-## What I Took Away
+## Troubleshooting Notes
 
 Docker makes it easier to run applications in isolated containers, but it does not remove the need for Linux administration and troubleshooting. The container may be healthy while its host port is unpublished, or a valid container configuration may still be unavailable because the container is stopped.
 
-I also learned that different tasks call for different checks. `docker ps` was enough to confirm a running Nginx container, but matching file hashes required commands on both the host and inside the Ubuntu container. In the final exercise, inspecting mounts and checking the exited state helped narrow down why the local service wasn't responding.
+Each check answered a specific question. `docker ps` confirmed that Nginx was running; SHA-256 comparisons checked the file contents on the host and in the Ubuntu container. In the final exercise, mount inspection established where the web content came from, the exited state explained the refused connection, and `curl` confirmed that starting the container restored the local service.
 
 **Scope:** These exercises did not implement production orchestration, a deployed Compose stack, high availability, or long-term monitoring.
 
-**Skills practiced:** Linux Administration · Docker Engine · Docker CLI · Docker Compose Installation · Nginx Containers · Container Lifecycle · File Transfer · SHA-256 Integrity Verification · Bind Mount Inspection · HTTP Troubleshooting
+**Technical areas:** Linux Administration · Docker Engine · Docker CLI · Docker Compose Installation · Nginx Containers · Container Lifecycle · File Transfer · SHA-256 Integrity Verification · Bind Mount Inspection · HTTP Troubleshooting
