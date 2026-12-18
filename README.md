@@ -1,17 +1,17 @@
 # Docker Container Administration
 
 **Deployment, Management, File Integrity, and Troubleshooting on Linux**  
-KodeKloud — Nautilus DevOps hands-on labs
+KodeKloud: Nautilus DevOps hands-on labs
 
 ![Illustrated penguin-themed Docker administration cover](images/docker-cover.jpg)
 
-## Project Overview
+## Overview
 
 I completed five Docker administration labs in the Nautilus DevOps training environment. The work covered preparing a Linux server for containers, deploying an Nginx web server, removing an unused container, transferring a file into a running container, and recovering a stopped application container.
 
-The common business need was straightforward: application servers must be ready to run containers, and administrators need to manage those containers safely after deployment. Instead of only running commands, I checked the resulting service state, container inventory, file integrity, or HTTP response where the lab provided a way to verify it.
+Each task ended with a check suited to the change: service status after installation, container inventory after removal, hashes after a copy, or an HTTP request after a restart.
 
-**These were five separate operational exercises, not one integrated application deployment.**
+I completed each exercise separately in the training environment.
 
 **Technologies:** Linux (CentOS Stream 9) · Docker Engine · Docker Compose plugin · Nginx · Docker CLI · SSH · SHA-256 · `systemctl` · `curl`
 
@@ -21,13 +21,13 @@ The common business need was straightforward: application servers must be ready 
 
 | System | Work performed |
 |---|---|
-| `stapp03` — Application Server 3 | Docker installation and service configuration; encrypted file transfer into `ubuntu_latest` |
-| `stapp01` — Application Server 1 | Nginx container deployment; temporary container removal; application-container troubleshooting |
+| `stapp03`: Application Server 3 | Docker installation and service configuration; encrypted file transfer into `ubuntu_latest` |
+| `stapp01`: Application Server 1 | Nginx container deployment; temporary container removal; application-container troubleshooting |
 | Jump host | SSH access to the application servers |
 
 ![Conceptual map of the five Docker administration exercises grouped by application server](images/docker-lab-overview.jpg)
 
-*The diagram shows how the exercises were grouped. The screenshots below are from the actual terminal sessions. The wider Nautilus environment included other servers, but I did not deploy a combined multi-server container application.*
+*The diagram groups the five exercises by server. The screenshots are from my terminal sessions; the labs did not deploy a combined application across those servers.*
 
 ## 1. Install and Configure Docker
 
@@ -52,9 +52,9 @@ docker compose version
 
 ![Docker service active and Docker Engine and Compose versions displayed in the Linux terminal](images/01-docker-installation.png)
 
-**Verified result:** `docker.service` was **active (running)** and enabled to start with the system. The installed commands reported **Docker Engine 29.9.2** and **Docker Compose 5.6.1**.
+**Result:** `docker.service` was **active (running)** and enabled to start with the system. The installed commands reported **Docker Engine 29.9.2** and **Docker Compose 5.6.1**.
 
-The main takeaway was that installing a package isn't the same as confirming its service is available. Checking `systemctl` and the CLI versions provided evidence that the server was prepared for later container operations. Compose was installed, but this exercise did **not** deploy a multi-container Compose application.
+The service and version checks confirmed the installation was ready to use. I installed Compose here without deploying a Compose application.
 
 ## 2. Deploy an Nginx Container
 
@@ -71,9 +71,9 @@ Docker pulled the image because it was not already available locally. The `docke
 
 ![Nginx Alpine image pulled and nginx_1 shown as running by docker ps](images/02-nginx-running.png)
 
-**Verified result:** `nginx_1` was **Up 59 seconds**, with `80/tcp` shown in the container's ports column.
+**Result:** `nginx_1` was **Up 59 seconds**, with `80/tcp` shown in the container's ports column.
 
-That output confirms the container was running and exposes port 80 **inside** the container. This command did not publish a host port with `-p`, so I am not treating this screenshot as proof that the Nginx site could be reached from outside the container.
+Port `80/tcp` was exposed inside the running container. The command did not publish a host port with `-p`. External access to the site was not verified in the saved results.
 
 ## 3. Remove an Unused Container
 
@@ -88,9 +88,9 @@ sudo docker ps -a --filter "name=^/kke-container$"
 
 ![Docker confirms kke-container removal and the subsequent filtered list contains no matching container](images/03-container-removal.png)
 
-**Verified result:** Docker returned the container name after removal, and the filtered list contained no matching container.
+**Result:** Docker returned the container name after removal, and the filtered list contained no matching container.
 
-The `-f` option can force a running container to stop before removal, so I would not use it casually on an unknown production workload. Here, the lab explicitly required deleting the temporary container. The important verification was checking that it was actually gone, not just assuming the removal command worked.
+The `-f` option can force a running container to stop before removal, so I would not use it casually on an unknown production workload. Here, the lab explicitly required deleting the temporary container. The empty filtered list confirmed the removal.
 
 ## 4. Copy a File and Verify Integrity
 
@@ -106,7 +106,7 @@ sudo docker exec ubuntu_latest sha256sum /tmp/nautilus.txt.gpg
 
 ![Docker copy success and matching SHA-256 hashes for the encrypted file on host and container](images/04-file-integrity.png)
 
-**Verified result:** Docker reported **2.05 KB copied**, and the source and container copies produced **identical SHA-256 hashes**.
+**Result:** Docker reported **2.05 KB copied**, and the source and container copies produced **identical SHA-256 hashes**.
 
 `docker cp` moves the file into the container; `docker exec` allowed me to run the checksum command inside it. Comparing hashes was useful because a successful copy message alone does not verify that both files have the same contents. The lab tested integrity of the encrypted file, not decryption or application processing.
 
@@ -133,13 +133,13 @@ curl http://localhost:8085/
 
 ![Exited nautilus container identified, restarted, and localhost HTTP response verified](images/05-container-recovery.png)
 
-**Verified result:** After the start command, the endpoint returned **“Welcome to XFusionCorp Industries!”**
+**Result:** After the start command, the endpoint returned **“Welcome to XFusionCorp Industries!”**
 
-This established that the stopped container was preventing the tested service from responding and that starting it restored the HTTP response. The screenshot does **not** establish why the container had exited originally, so I would investigate logs and its restart policy before claiming a permanent fix.
+Starting the stopped container restored the local HTTP response. I did not establish why it had exited; the next checks would be its logs and restart policy.
 
 ---
 
-## Results and Operational Value
+## Results
 
 | Exercise | Verified outcome |
 |---|---|
@@ -149,9 +149,7 @@ This established that the stopped container was preventing the tested service fr
 | File transfer | Encrypted file copied; SHA-256 hashes matched |
 | Container troubleshooting | Stopped `nautilus` identified; HTTP endpoint responded after starting it |
 
-Together, these labs demonstrated everyday Linux container administration: preparing a host, managing container state, inspecting configuration, verifying data transfer, and responding to an unavailable service.
-
-They also reinforced a consistent habit: **verify the outcome using a relevant check**—service status, `docker ps`, a checksum, or an HTTP request—rather than relying only on a command's exit message.
+I used a different check for each task. Service status confirmed Docker was running, the container list confirmed removal, matching hashes checked the copied file, and `curl` confirmed the application responded after startup.
 
 ## What I Took Away
 
